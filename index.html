@@ -1,0 +1,2141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When Code Meets the Physical World | From Zero to MATLAB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fffef8;
+      --surface: #fafaf6;
+      --surface-strong: #f4f1eb;
+      --text: #1a1a1a;
+      --text-secondary: #555;
+      --text-faint: #8a8479;
+      --accent: #c41e3a;
+      --accent-light: rgba(196, 30, 58, 0.12);
+      --border: #e0ddd5;
+      --code-bg: #f4f1eb;
+      --terminal-bg: #1e1e2e;
+      --terminal-text: #cdd6f4;
+      --terminal-green: #a6e3a1;
+      --terminal-red: #f38ba8;
+      --terminal-yellow: #f9e2af;
+      --matlab-blue: #0076a8;
+      --matlab-orange: #d95319;
+      --success-green: #2d8a4e;
+      --gold: #b8860b;
+      --shadow: 0 12px 40px rgba(18, 18, 18, 0.05);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "Source Serif 4", Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 19px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .story-header {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 80px 24px 0;
+      text-align: center;
+    }
+
+    .story-header .kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    .story-header h1 {
+      font-family: "Playfair Display", serif;
+      font-weight: 900;
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.08;
+      letter-spacing: -1px;
+      margin-bottom: 18px;
+    }
+
+    .story-header h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .story-header .subtitle {
+      font-size: 22px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      max-width: 600px;
+      margin: 0 auto 28px;
+    }
+
+    .story-header .byline {
+      display: inline-block;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .story-header .byline strong { color: var(--text); }
+
+    .hero-figure {
+      max-width: 980px;
+      margin: 60px auto 0;
+      padding: 0 24px;
+    }
+
+    .figure-inner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      padding: 56px 32px 42px;
+      background: linear-gradient(135deg, #0c0c1e 0%, #1a1033 42%, #0d1b2a 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .figure-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 25% 45%, rgba(196, 30, 58, 0.18) 0%, transparent 58%),
+        radial-gradient(ellipse at 72% 48%, rgba(0, 118, 168, 0.18) 0%, transparent 58%);
+      pointer-events: none;
+    }
+
+    .hero-diagram {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .hero-node {
+      min-width: 210px;
+      padding: 26px 28px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .hero-node.claude { border-color: rgba(196, 30, 58, 0.42); }
+    .hero-node.mcp { border-color: rgba(255, 255, 255, 0.25); }
+    .hero-node.matlab { border-color: rgba(0, 118, 168, 0.45); }
+
+    .node-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 10px;
+    }
+
+    .node-label {
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.15;
+    }
+
+    .node-detail {
+      margin-top: 8px;
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .hero-connector {
+      position: relative;
+      z-index: 1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 24px;
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-caption {
+      position: relative;
+      z-index: 1;
+      margin-top: 28px;
+      text-align: center;
+      font-size: 15px;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.56);
+    }
+
+    .article-body {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 60px 24px 100px;
+    }
+
+    .article-body p { margin-bottom: 22px; }
+
+    .article-body p.lede {
+      font-size: 22px;
+      line-height: 1.62;
+      font-weight: 300;
+    }
+
+    .article-body p.lede::first-letter {
+      font-family: "Playfair Display", serif;
+      font-weight: 900;
+      font-size: 68px;
+      float: left;
+      line-height: 0.8;
+      margin: 6px 10px 0 -4px;
+      color: var(--accent);
+    }
+
+    .section-break {
+      text-align: center;
+      margin: 52px 0 40px;
+      position: relative;
+    }
+
+    .section-break::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .section-break span {
+      position: relative;
+      padding: 0 20px;
+      background: var(--bg);
+      font-family: "Playfair Display", serif;
+      font-size: 14px;
+      font-style: italic;
+      color: var(--text-secondary);
+      letter-spacing: 1px;
+    }
+
+    .chapter-number {
+      display: block;
+      margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    h2.chapter {
+      font-family: "Playfair Display", serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .pull-quote {
+      margin: 46px 0;
+      padding-left: 28px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .pull-quote p {
+      font-family: "Playfair Display", serif;
+      font-size: 26px;
+      font-style: italic;
+      line-height: 1.42;
+      margin-bottom: 10px;
+    }
+
+    .pull-quote cite {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      font-style: normal;
+    }
+
+    .wide-graphic {
+      max-width: 980px;
+      margin: 42px auto;
+      padding: 0 24px;
+    }
+
+    .graphic-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .graphic-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--matlab-blue));
+      border-radius: 8px 8px 0 0;
+    }
+
+    .graphic-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-bottom: 8px;
+    }
+
+    .graphic-title {
+      font-family: "Playfair Display", serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 22px;
+    }
+
+    .graphic-note {
+      margin-top: 16px;
+      font-size: 15px;
+      color: var(--text-secondary);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .strip-cell {
+      background: var(--bg);
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .strip-number {
+      font-family: "Playfair Display", serif;
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1px;
+      color: var(--accent);
+    }
+
+    .strip-number.blue { color: var(--matlab-blue); }
+    .strip-number.green { color: var(--success-green); }
+    .strip-number.gold { color: var(--gold); }
+
+    .strip-unit {
+      margin-top: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .bar-chart { margin-top: 24px; }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .bar-label {
+      width: 170px;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .bar-track {
+      position: relative;
+      flex: 1;
+      height: 28px;
+      background: var(--surface-strong);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      position: relative;
+      height: 100%;
+      border-radius: 4px;
+      animation: growBar 1.2s ease forwards;
+      transform-origin: left;
+    }
+
+    .bar-value {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    .bar-value.outside {
+      right: auto;
+      left: calc(100% + 8px);
+      color: var(--text-secondary);
+    }
+  </style>
+  <style>
+    .obstacle-list {
+      margin: 30px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obstacle {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .obstacle:last-child { border-bottom: none; }
+
+    .obstacle-icon {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .obstacle-icon.blocked {
+      background: rgba(196, 30, 58, 0.1);
+      color: var(--accent);
+    }
+
+    .obstacle-icon.solved {
+      background: rgba(45, 138, 78, 0.1);
+      color: var(--success-green);
+    }
+
+    .obstacle-text strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    .obstacle-text span {
+      font-size: 15px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .terminal {
+      margin: 34px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--terminal-bg);
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.16);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13.5px;
+      line-height: 1.7;
+    }
+
+    .terminal-bar {
+      background: #313244;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .terminal-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .terminal-dot.r { background: #f38ba8; }
+    .terminal-dot.y { background: #f9e2af; }
+    .terminal-dot.g { background: #a6e3a1; }
+
+    .terminal-title {
+      margin-left: 8px;
+      color: #9399b2;
+      font-size: 12px;
+    }
+
+    .terminal-body {
+      padding: 20px 24px;
+      color: var(--terminal-text);
+      overflow-x: auto;
+    }
+
+    .terminal-body .comment { color: #9399b2; }
+    .terminal-body .success { color: var(--terminal-green); }
+    .terminal-body .warning { color: var(--terminal-yellow); }
+
+    .session-timeline {
+      position: relative;
+      padding-left: 40px;
+    }
+
+    .session-timeline::before {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--accent), var(--matlab-blue), var(--success-green), var(--gold));
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 32px;
+    }
+
+    .timeline-item:last-child { margin-bottom: 0; }
+
+    .timeline-dot {
+      position: absolute;
+      left: -33px;
+      top: 4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 0 1px var(--border);
+    }
+
+    .timeline-step {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .timeline-heading {
+      font-family: "Playfair Display", serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 2px 0 6px;
+      line-height: 1.2;
+    }
+
+    .timeline-body {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .timeline-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .status-tag.success {
+      background: rgba(45, 138, 78, 0.1);
+      color: var(--success-green);
+    }
+
+    .status-tag.info {
+      background: rgba(0, 118, 168, 0.1);
+      color: var(--matlab-blue);
+    }
+
+    .status-tag.warn {
+      background: rgba(184, 134, 11, 0.1);
+      color: var(--gold);
+    }
+
+    .status-tag.error {
+      background: rgba(196, 30, 58, 0.1);
+      color: var(--accent);
+    }
+
+    .complexity-meter {
+      display: flex;
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .complexity-block {
+      width: 18px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--border);
+    }
+
+    .complexity-block.filled { background: var(--accent); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+      margin: 36px auto;
+      max-width: 980px;
+    }
+
+    .stats-grid .stat-cell {
+      background: var(--bg);
+      padding: 28px 20px;
+      text-align: center;
+    }
+
+    .stats-grid .stat-number {
+      font-family: "Playfair Display", serif;
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .stats-grid .stat-label {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .experiment-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .experiment-number {
+      font-family: "Playfair Display", serif;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1;
+      color: rgba(196, 30, 58, 0.2);
+    }
+
+    .experiment-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .experiment-kicker {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--matlab-blue);
+      margin-bottom: 6px;
+    }
+
+    .experiment-title {
+      font-family: "Playfair Display", serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .experiment-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .experiment-copy p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      line-height: 1.68;
+    }
+
+    .metric-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .metric-pill {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      padding: 6px 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .experiment-media {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .experiment-figure {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(18, 18, 18, 0.06);
+    }
+
+    .experiment-figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+      cursor: zoom-in;
+    }
+
+    .experiment-figure img:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .experiment-caption {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(244, 241, 235, 0.65));
+    }
+
+    .experiment-caption span {
+      display: block;
+      margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .experiment-caption strong {
+      display: block;
+      margin-bottom: 4px;
+      font-family: "Playfair Display", serif;
+      font-size: 18px;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .experiment-caption p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 18px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      min-width: 760px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--text);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: 2px solid var(--text); }
+
+    .data-table .metric {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .data-table .highlight {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .callout-note {
+      margin: 28px 0;
+      padding: 18px 20px;
+      border-left: 3px solid var(--matlab-blue);
+      background: rgba(0, 118, 168, 0.06);
+      border-radius: 4px;
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    .callout-note strong { color: var(--text); }
+
+    .code-compare {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .code-panel-label {
+      margin-bottom: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .code-panel-label.error { color: var(--accent); }
+    .code-panel-label.success { color: var(--success-green); }
+
+    .code-snippet {
+      background: #1e1e2e;
+      color: #cdd6f4;
+      border-radius: 6px;
+      padding: 20px 24px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+
+    .code-snippet .comment { color: #6c7086; }
+    .code-snippet .keyword { color: #cba6f7; }
+    .code-snippet .number { color: #fab387; }
+    .code-snippet .fn { color: #89b4fa; }
+
+    .code-caption {
+      margin-top: 8px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+    }
+
+    .code-caption.error { color: var(--accent); }
+    .code-caption.success { color: var(--success-green); }
+
+    .progress-section {
+      margin: 40px 0;
+    }
+
+    .progress-bar-container { margin-bottom: 16px; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .progress-track {
+      height: 6px;
+      background: #eae7df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 1s ease;
+    }
+
+    .progress-fill.red { background: var(--accent); }
+    .progress-fill.green { background: var(--success-green); }
+    .progress-fill.blue { background: var(--matlab-blue); }
+    .progress-fill.gold { background: var(--gold); }
+
+    .progress-chain {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin-top: 26px;
+    }
+
+    .progress-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .progress-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .progress-connector {
+      width: 48px;
+      height: 2px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .progress-text {
+      width: 82px;
+      margin-top: 8px;
+      text-align: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    body.image-modal-open {
+      overflow: hidden;
+    }
+
+    .image-modal {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.24s ease, visibility 0.24s ease;
+      z-index: 1000;
+    }
+
+    .image-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .image-modal-backdrop {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: rgba(12, 12, 30, 0.84);
+      cursor: zoom-out;
+    }
+
+    .image-modal-panel {
+      position: relative;
+      z-index: 1;
+      width: min(1100px, 100%);
+      max-height: calc(100vh - 56px);
+      padding: 18px 18px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      background: rgba(18, 18, 32, 0.92);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      overflow: auto;
+    }
+
+    .image-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .image-modal-close:hover,
+    .image-modal-close:focus-visible {
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+    }
+
+    .image-modal-image {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - 180px);
+      margin: 0 auto;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .image-modal-caption {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .image-modal-caption span {
+      display: block;
+      margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.52);
+    }
+
+    .image-modal-caption strong {
+      display: block;
+      margin-bottom: 5px;
+      font-family: "Playfair Display", serif;
+      font-size: 22px;
+      line-height: 1.2;
+      color: #fff;
+    }
+
+    .image-modal-caption p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.58;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .story-footer {
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 10px 24px 80px;
+      border-top: 1px solid var(--border);
+    }
+
+    .story-footer .footer-label {
+      margin-bottom: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    .story-footer p {
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.68;
+    }
+
+    code {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.85em;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes growBar {
+      from { width: 0; }
+    }
+
+    @media (max-width: 900px) {
+      .experiment-card {
+        grid-template-columns: 1fr;
+      }
+
+      .experiment-number {
+        font-size: 48px;
+      }
+
+      .experiment-layout,
+      .code-compare {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body { font-size: 17px; }
+
+      .story-header {
+        padding-top: 60px;
+      }
+
+      .story-header .subtitle {
+        font-size: 20px;
+      }
+
+      .hero-node {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .hero-connector {
+        width: 100%;
+        text-align: center;
+      }
+
+      .graphic-card,
+      .experiment-card {
+        padding: 24px 20px;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bar-row {
+        display: block;
+        margin-bottom: 16px;
+      }
+
+      .bar-label {
+        width: auto;
+        text-align: left;
+        padding-right: 0;
+        margin-bottom: 8px;
+      }
+
+      .progress-connector {
+        width: 20px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .article-body p.lede::first-letter {
+        font-size: 56px;
+      }
+
+      .pull-quote p {
+        font-size: 22px;
+      }
+
+      h2.chapter {
+        font-size: 28px;
+      }
+
+      .progress-chain {
+        gap: 10px;
+      }
+
+      .progress-connector {
+        display: none;
+      }
+
+      .image-modal {
+        padding: 12px;
+      }
+
+      .image-modal-panel {
+        padding: 12px 12px 14px;
+      }
+
+      .image-modal-image {
+        max-height: calc(100vh - 160px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="story-header">
+    <div class="kicker">Data &amp; Simulation / A Build Log</div>
+    <h1>From Zero to MATLAB:<br>When an AI Learned to <em>Engineer</em></h1>
+    <p class="subtitle">A single-session chronicle of connecting Claude Desktop to MATLAB, crossing five setup walls, and building five simulations that model the physical world.</p>
+    <div class="byline">By <strong>T Pavan Kumar</strong> &middot; Illustrated with data from the session on March 25, 2026</div>
+  </header>
+
+  <div class="hero-figure fade-in">
+    <div class="figure-inner">
+      <div class="hero-diagram">
+        <div class="hero-node claude">
+          <div class="node-kicker">Interface</div>
+          <div class="node-label">Claude Desktop</div>
+          <div class="node-detail">Natural-language prompts</div>
+        </div>
+        <div class="hero-connector">&rarr;</div>
+        <div class="hero-node mcp">
+          <div class="node-kicker">Bridge</div>
+          <div class="node-label">MATLAB MCP Server</div>
+          <div class="node-detail">Tool discovery and code execution</div>
+        </div>
+        <div class="hero-connector">&rarr;</div>
+        <div class="hero-node matlab">
+          <div class="node-kicker">Runtime</div>
+          <div class="node-label">MATLAB R2025b<br>+ Simulink</div>
+          <div class="node-detail">Windows 11, trial license</div>
+        </div>
+      </div>
+      <div class="hero-caption">The architecture: a natural-language interface controlling professional engineering software.</div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <p class="lede">The assignment looked like a ten-minute integration: connect Claude Desktop to MATLAB, ask a question, and watch the tools light up. Instead it became an afternoon of licensing dead ends, installation traps, a hard reset, one crucial runtime lesson, and five experiments that escalated from a single sine wave to a deep fractal zoom.</p>
+
+    <p>This merged version keeps both original tellings in one place. It preserves the build-log narrative from the setup session and the quantitative record of what happened once the bridge existed.</p>
+
+    <div class="section-break"><span>I</span></div>
+    <span class="chapter-number">Chapter I</span>
+    <h2 class="chapter">The Assignment and First Contact</h2>
+
+    <p>The directive came from Anand during a conversation about AI tools and professional software. The pattern was already established: Claude had been connected to Blender for 3D modeling and to ROS for robotics. The next question was whether that same pattern could stretch into engineering and mathematical computation through Claude Desktop.</p>
+
+    <div class="pull-quote">
+      <p>"We are creating a series of environments, not just coding environments but other kinds of software, and seeing how coding agents can work with them."</p>
+      <cite>&mdash; Anand S, during the initial briefing</cite>
+    </div>
+
+    <p>Two directions were clear from the start. One was about making things easier: describe an engineering problem in plain English and let Claude assemble the solution. The other was about discovering new possibilities: use Claude Desktop to explore design spaces, generate novel simulations, and push toward results that would not have emerged from a static prompt alone.</p>
+
+    <p>The starting point was simple on paper: find an MCP server for MATLAB, or build one. The first discovery was encouraging. MathWorks had already published an official open-source MATLAB MCP Core Server on GitHub. The session notes record 269 stars, active development, a fresh v0.6.1 release, a Go-based binary distribution, and a <code>.mcpb</code> bundle designed to install into Claude Desktop with a double-click. The infrastructure, it seemed, was ready.</p>
+
+    <p>When the connection finally came alive, the very first question was the most basic one: <em>What do I actually have to work with?</em> The answer was stark. <code>detect_matlab_toolboxes</code> revealed MATLAB R2025b and Simulink, and nothing beyond that. No Control System Toolbox. No Signal Processing Toolbox. Just the raw engines. That constraint became the story, because every experiment that followed had to be built from first principles.</p>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Discovery</div>
+      <div class="graphic-title">What Was Available vs. What Was Needed</div>
+
+      <div class="stat-strip">
+        <div class="strip-cell">
+          <div class="strip-number green">2</div>
+          <div class="strip-unit">Toolboxes Found</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number">0</div>
+          <div class="strip-unit">Specialty Toolboxes</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number gold">5</div>
+          <div class="strip-unit">MCP Tools Available</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number blue">5</div>
+          <div class="strip-unit">Simulations Built</div>
+        </div>
+      </div>
+
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">detect_toolboxes</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 100%; background: var(--success-green);">
+              <span class="bar-value">&#10003; Used</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">evaluate_code</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 100%; background: var(--matlab-blue);">
+              <span class="bar-value">Primary</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">run_matlab_file</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 20%; background: #c9c4ba;">
+              <span class="bar-value outside">Available</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">check_code</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 20%; background: #c9c4ba;">
+              <span class="bar-value outside">Available</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">run_test_file</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 20%; background: #c9c4ba;">
+              <span class="bar-value outside">Available</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="graphic-note">Only two of the five available MCP tools ended up carrying the whole session: toolbox discovery and live code evaluation.</p>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <div class="section-break"><span>II</span></div>
+    <span class="chapter-number">Chapter II</span>
+    <h2 class="chapter">Five Walls Before the First Tool Call</h2>
+
+    <p>What followed was not a demo reel. It was a debugging sequence: five distinct blockers, a different fix for each one, and the kind of setup narrative that usually disappears from polished product stories even though it defines the real experience of working with new tools.</p>
+
+    <div class="obstacle-list">
+      <div class="obstacle">
+        <div class="obstacle-icon blocked">W1</div>
+        <div class="obstacle-text">
+          <strong>Licensing Error 9</strong>
+          <span>MATLAB refused to start because the license was bound to a different Windows username. The active user, <code>admin</code>, was not authorized.</span>
+        </div>
+      </div>
+      <div class="obstacle">
+        <div class="obstacle-icon blocked">W2</div>
+        <div class="obstacle-text">
+          <strong>Missing Activation Tool</strong>
+          <span>The standard fix failed because <code>activate_matlab.exe</code> was missing from the expected path.</span>
+        </div>
+      </div>
+      <div class="obstacle">
+        <div class="obstacle-icon blocked">W3</div>
+        <div class="obstacle-text">
+          <strong>No License Linked</strong>
+          <span>The MathWorks License Center reported another dead end: the account was not currently linked to any licenses.</span>
+        </div>
+      </div>
+      <div class="obstacle">
+        <div class="obstacle-icon solved">FIX</div>
+        <div class="obstacle-text">
+          <strong>The Nuclear Option</strong>
+          <span>The recovery path was a full uninstall and a fresh MATLAB R2025b install with a new trial license activated under the correct username.</span>
+        </div>
+      </div>
+      <div class="obstacle">
+        <div class="obstacle-icon blocked">W4</div>
+        <div class="obstacle-text">
+          <strong>The <code>.mcpb</code> Bundle Did Not Install Cleanly</strong>
+          <span>The promised double-click flow stalled, so the server had to be installed manually through Claude Desktop settings.</span>
+        </div>
+      </div>
+      <div class="obstacle">
+        <div class="obstacle-icon blocked">W5</div>
+        <div class="obstacle-text">
+          <strong>MCP Could Not See MATLAB</strong>
+          <span>MATLAB worked from the command line, but the MCP server still reported no installation because the PATH change had to live in the <em>System</em> PATH and be propagated into the server context.</span>
+        </div>
+      </div>
+    </div>
+
+    <p>The fixes were all different. The licensing issue demanded a reinstall. The discovery issue demanded a System PATH update rather than a User PATH edit. The bundle issue demanded a manual install route through Claude Desktop. Each wall fell in a different way, and each fix only became real after everything was restarted and tested again.</p>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="terminal-dot r"></div>
+        <div class="terminal-dot y"></div>
+        <div class="terminal-dot g"></div>
+        <span class="terminal-title">Claude Desktop &middot; MATLAB MCP</span>
+      </div>
+      <div class="terminal-body">
+        <span class="comment">User:</span> What MATLAB toolboxes do I have installed?<br><br>
+        <span class="comment">Claude:</span> <span class="warning">-&gt; detect_matlab_toolboxes</span><br><br>
+        <span class="success">MATLAB 25.2 (R2025b)</span><br>
+        <span class="success">Simulink 25.2 (R2025b)</span><br>
+        <span class="comment">No additional specialty toolboxes detected.</span><br><br>
+        <span class="comment">Running on Windows 11 Pro with a trial license.</span>
+      </div>
+    </div>
+
+    <p>That first successful tool call changed the shape of the session. The problem was no longer whether Claude could see MATLAB. The problem became whether it could do serious engineering work with only core MATLAB, Simulink, and one active conversational thread.</p>
+
+    <div class="section-break"><span>III</span></div>
+    <span class="chapter-number">Chapter III</span>
+    <h2 class="chapter">Five Simulations, One Thread</h2>
+
+    <p>The experiment sequence followed a clear arc. Each simulation built on the intuition of the one before it: start with a single oscillation, move into classical mechanics, add coupled dynamics, step into closed-loop control, and finish with a piece of pure mathematical exploration.</p>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Session Arc</div>
+      <div class="graphic-title">From First Signal to Deep Zoom</div>
+
+      <div class="session-timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--matlab-blue);"></div>
+          <div class="timeline-step">Simulation 01</div>
+          <div class="timeline-heading">440 Hz Sine Wave</div>
+          <div class="timeline-body">A concert-pitch A note sampled at 8,000 points. The simplest possible proof that the bridge was real, and the moment a figure window first appeared on the desktop.</div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag info">Analytical</span>
+          </div>
+          <div class="complexity-meter">
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--matlab-blue);"></div>
+          <div class="timeline-step">Simulation 02</div>
+          <div class="timeline-heading">Mass-Spring-Damper</div>
+          <div class="timeline-body">A single-DOF oscillator with five damping ratios, from <code>&zeta; = 0.1</code> to <code>2.0</code>. The prompt asked for three cases; Claude delivered five plus phase portraits that showed spiral and direct approaches to equilibrium.</div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag info">Analytical</span>
+          </div>
+          <div class="complexity-meter">
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--gold);"></div>
+          <div class="timeline-step">Simulation 03</div>
+          <div class="timeline-heading">Quarter-Car Suspension</div>
+          <div class="timeline-body">A two-DOF RK4 model sweeping four suspension configurations over an 8 cm speed bump at 30 km/h. One sentence unfolded into body response, ride comfort, suspension travel, tire deflection, and a normalized trade-off comparison.</div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag warn">Numerical</span>
+          </div>
+          <div class="complexity-meter">
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block"></div>
+            <div class="complexity-block"></div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--accent);"></div>
+          <div class="timeline-step">Simulation 04</div>
+          <div class="timeline-heading">Simulink PID Controller</div>
+          <div class="timeline-body">A programmatically built control loop with a step source, sum junction, PID block, plant, and feedback path. Five tuning strategies were simulated, compared, and turned into step response, tracking error, control effort, and metrics views.</div>
+          <div class="timeline-tags">
+            <span class="status-tag error">&#10007; Failed once</span>
+            <span class="status-tag success">&#10003; Fixed and run</span>
+          </div>
+          <div class="complexity-meter">
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block"></div>
+          </div>
+        </div>
+
+        <div class="timeline-item">
+          <div class="timeline-dot" style="background: var(--gold);"></div>
+          <div class="timeline-step">Simulation 05</div>
+          <div class="timeline-heading">Mandelbrot Deep Zoom</div>
+          <div class="timeline-body">Three rendering passes: the full set at 1600 &times; 1200, Seahorse Valley at 87&times; zoom, and a mini-Mandelbrot exploration at 350&times;. The narrative notes compress that visual journey into a roughly 90&times; deep zoom into a self-similar copy.</div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag warn">5.28M pixels</span>
+          </div>
+          <div class="complexity-meter">
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+            <div class="complexity-block filled"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-strip">
+        <div class="strip-cell">
+          <div class="strip-number">6</div>
+          <div class="strip-unit">Total MCP Calls</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number green">83%</div>
+          <div class="strip-unit">First-Run Success</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number">1</div>
+          <div class="strip-unit">Failure Resolved</div>
+        </div>
+        <div class="strip-cell">
+          <div class="strip-number gold">5.4M</div>
+          <div class="strip-unit">Data Points Generated</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="pull-quote" style="max-width: 700px; margin: 0 auto;">
+      <p>"The first run failed. That single error taught more about the platform's constraints than any documentation could."</p>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <div class="section-break"><span>IV</span></div>
+    <span class="chapter-number">Chapter IV</span>
+    <h2 class="chapter">Five Prompts, Five Worlds</h2>
+
+    <p>What followed was a rapid escalation. Each prompt was about a sentence long. Each result was a full analysis that would normally take thirty minutes to an hour to code by hand, yet the session was driven entirely through Claude Desktop and the MATLAB bridge.</p>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <div class="stat-number">5</div>
+        <div class="stat-label">Demos Created</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">~1</div>
+        <div class="stat-label">Sentence Each</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Lines Written by Hand</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="experiment-card">
+      <div class="experiment-number">1</div>
+      <div>
+        <div class="experiment-header">
+          <div>
+            <div class="experiment-kicker">Experiment 01</div>
+            <div class="experiment-title">440 Hz Sine Wave</div>
+          </div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag info">Signal proof</span>
+          </div>
+        </div>
+        <div class="experiment-layout">
+          <div class="experiment-copy">
+            <p>A 440 Hz signal sampled at 8,000 Hz became the first unmistakable proof that the connection was real. Claude wrote the MATLAB code, executed it, and the figure appeared on the desktop.</p>
+            <p>In the data-story framing, this was the simplest line of physics in the whole session: <code>y = sin(2&pi;ft)</code>. In the build-log framing, it was the instant the bridge stopped being theoretical and started behaving like a tool.</p>
+            <div class="metric-pills">
+              <span class="metric-pill">1 DOF</span>
+              <span class="metric-pill">8,000 samples</span>
+              <span class="metric-pill">440 Hz</span>
+              <span class="metric-pill">Analytical</span>
+            </div>
+          </div>
+          <div class="experiment-media">
+            <figure class="experiment-figure">
+              <img src="sine-wave.png" alt="Sine wave MATLAB output plot" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>Sine Wave Output</strong>
+                <p>The renamed `sine-wave.png` image matches the first proof-of-connection experiment.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="experiment-card">
+      <div class="experiment-number">2</div>
+      <div>
+        <div class="experiment-header">
+          <div>
+            <div class="experiment-kicker">Experiment 02</div>
+            <div class="experiment-title">Mass-Spring-Damper with Phase Portrait</div>
+          </div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag info">Dynamics</span>
+          </div>
+        </div>
+        <div class="experiment-layout">
+          <div class="experiment-copy">
+            <p>The second experiment shifted from proof-of-connection to real dynamics. The prompt asked for three damping ratios; Claude returned five, spanning <code>&zeta; = 0.1</code> to <code>2.0</code>, and added a phase portrait without being explicitly asked.</p>
+            <p>That made the result more than a textbook curve family. It became an interpretive visualization of underdamped spirals, critical damping, and overdamped return to equilibrium, all derived analytically from a one-degree-of-freedom system.</p>
+            <div class="metric-pills">
+              <span class="metric-pill">1 DOF</span>
+              <span class="metric-pill">15,000 data points</span>
+              <span class="metric-pill">5 damping ratios</span>
+              <span class="metric-pill">Phase portrait</span>
+            </div>
+          </div>
+          <div class="experiment-media">
+            <figure class="experiment-figure">
+              <img src="mass-spring-damper.png" alt="Mass spring damper plots and phase portrait" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>Oscillator Plots</strong>
+                <p>The `mass-spring-damper.png` image fits the second dynamics experiment and its phase-space view.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="experiment-card">
+      <div class="experiment-number">3</div>
+      <div>
+        <div class="experiment-header">
+          <div>
+            <div class="experiment-kicker">Experiment 03</div>
+            <div class="experiment-title">Quarter-Car Suspension Analysis</div>
+          </div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag warn">Automotive</span>
+          </div>
+        </div>
+        <div class="experiment-layout">
+          <div class="experiment-copy">
+            <p>One sentence, "design a suspension system for a car hitting a speed bump," turned into a much richer engineering study. Claude built a two-degree-of-freedom quarter-car model, drove it over an 8 cm bump at 30 km/h, and compared four suspension configurations with RK4 integration.</p>
+            <p>The qualitative output was a six-panel analysis covering body response, ride comfort, suspension travel, tire deflection, and a normalized trade-off view. The quantitative record says the run produced 80,000 output points from 20,000 &times; 4 integration steps, and the session notes also describe the working version as computing roughly 5.3 million state updates.</p>
+            <div class="metric-pills">
+              <span class="metric-pill">2 DOF</span>
+              <span class="metric-pill">RK4</span>
+              <span class="metric-pill">4 configs</span>
+              <span class="metric-pill">80,000 outputs</span>
+              <span class="metric-pill">5.3M state updates</span>
+            </div>
+          </div>
+          <div class="experiment-media">
+            <figure class="experiment-figure">
+              <img src="car-suspension.png" alt="Quarter car suspension analysis dashboard" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>Suspension Dashboard</strong>
+                <p>The `car-suspension.png` image maps directly to the quarter-car study and multi-panel ride analysis.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="experiment-card">
+      <div class="experiment-number">4</div>
+      <div>
+        <div class="experiment-header">
+          <div>
+            <div class="experiment-kicker">Experiment 04</div>
+            <div class="experiment-title">PID Controller with Simulink</div>
+          </div>
+          <div class="timeline-tags">
+            <span class="status-tag error">&#10007; Failed once</span>
+            <span class="status-tag success">&#10003; Fixed</span>
+          </div>
+        </div>
+        <div class="experiment-layout">
+          <div class="experiment-copy">
+            <p>This was the most architecturally ambitious build in the session. Claude assembled a Simulink feedback model programmatically with a step source, a summing junction, a PID block, a plant, and a feedback loop.</p>
+            <p>Once it ran cleanly, the model compared five tuning strategies and produced step responses, tracking-error curves, control-effort analysis, and a performance-metrics table. The quantitative summary records roughly 50,000 data points and an <code>ode45</code>-driven simulation path under the broader Simulink workflow.</p>
+            <div class="metric-pills">
+              <span class="metric-pill">Simulink</span>
+              <span class="metric-pill">5 tunings</span>
+              <span class="metric-pill">~50,000 points</span>
+              <span class="metric-pill">ode45</span>
+            </div>
+          </div>
+          <div class="experiment-media">
+            <figure class="experiment-figure">
+              <img src="simulink.png" alt="Simulink PID controller study output" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>PID Control Study</strong>
+                <p>The `simulink.png` image belongs with the PID controller experiment built in Simulink.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="experiment-card">
+      <div class="experiment-number">5</div>
+      <div>
+        <div class="experiment-header">
+          <div>
+            <div class="experiment-kicker">Experiment 05</div>
+            <div class="experiment-title">Mandelbrot Deep Zoom</div>
+          </div>
+          <div class="timeline-tags">
+            <span class="status-tag success">&#10003; Clean run</span>
+            <span class="status-tag warn">Fractal rendering</span>
+          </div>
+        </div>
+        <div class="experiment-layout">
+          <div class="experiment-copy">
+            <p>The final experiment moved from engineering simulation into exploratory mathematics. Claude rendered the full Mandelbrot set, identified Seahorse Valley as an interesting target, and then kept zooming toward a mini-Mandelbrot structure.</p>
+            <p>The data story breaks that output into three passes: the full set at 1600 &times; 1200, a Seahorse Valley view at 87&times;, and a deeper 350&times; exploration with custom <code>pchip</code>-interpolated colormaps and smooth iteration coloring to remove banding. The narrative account compresses the visual effect into a roughly 90&times; deep zoom and emphasizes that Claude knew where to zoom and how to reveal the structure.</p>
+            <div class="metric-pills">
+              <span class="metric-pill">2D grid</span>
+              <span class="metric-pill">5.28M pixels</span>
+              <span class="metric-pill">87x and 350x zooms</span>
+              <span class="metric-pill">Escape-time</span>
+            </div>
+          </div>
+          <div class="experiment-media">
+            <figure class="experiment-figure">
+              <img src="mandelbrot-fractal.png" alt="Primary Mandelbrot fractal render" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>Primary Fractal Render</strong>
+                <p>The wide `mandelbrot-fractal.png` image works as the main overview frame for the Mandelbrot section.</p>
+              </figcaption>
+            </figure>
+            <figure class="experiment-figure">
+              <img src="mini-mandelbrot.png" alt="Mini Mandelbrot deep zoom render" loading="lazy">
+              <figcaption class="experiment-caption">
+                <span>Placed image</span>
+                <strong>Mini-Mandelbrot Deep Zoom</strong>
+                <p>The `mini-mandelbrot.png` file is preserved as the second fractal image to show the deeper zoom target.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <p>What started as a toolbox inventory ended with a Simulink model on disk and a fractal sequence that crossed 5.28 million rendered pixels. The session ran from the trivially analytical to the numerically intensive, then into control architecture, and finally into pure computation.</p>
+
+    <div class="section-break"><span>V</span></div>
+    <span class="chapter-number">Chapter V</span>
+    <h2 class="chapter">The Numbers and the Constraint</h2>
+
+    <p>Each experiment pushed the computational footprint further: more state variables, more output, more iteration, and a wider spread between analytical and numerical methods. The quantitative summary from the second story is preserved below in full.</p>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Quantitative Summary</div>
+      <div class="graphic-title">Computational Footprint by Simulation</div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Simulation</th>
+              <th>DOF / Dims</th>
+              <th>Data Points</th>
+              <th>Iterations</th>
+              <th>Method</th>
+              <th>Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Sine Wave</strong></td>
+              <td class="metric">1</td>
+              <td class="metric">8,000</td>
+              <td class="metric">&mdash;</td>
+              <td>Analytical</td>
+              <td>Pass</td>
+            </tr>
+            <tr>
+              <td><strong>Mass-Spring-Damper</strong></td>
+              <td class="metric">1</td>
+              <td class="metric">15,000</td>
+              <td class="metric">&mdash;</td>
+              <td>Analytical</td>
+              <td>Pass</td>
+            </tr>
+            <tr>
+              <td><strong>Quarter-Car</strong></td>
+              <td class="metric">2</td>
+              <td class="metric">80,000</td>
+              <td class="metric highlight">20,000 &times; 4</td>
+              <td>RK4</td>
+              <td>Pass</td>
+            </tr>
+            <tr>
+              <td><strong>PID Controller</strong></td>
+              <td class="metric">2+</td>
+              <td class="metric">~50,000</td>
+              <td class="metric">ode45</td>
+              <td>Simulink</td>
+              <td>Fail &rarr; Pass</td>
+            </tr>
+            <tr>
+              <td><strong>Mandelbrot</strong></td>
+              <td class="metric">2D grid</td>
+              <td class="metric highlight">5,280,000</td>
+              <td class="metric highlight">500-2,000</td>
+              <td>Escape-time</td>
+              <td>Pass</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Scale</div>
+      <div class="graphic-title">Computational Scale Across Simulations</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-label">Sine Wave</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 3%; background: linear-gradient(90deg, var(--matlab-blue), #4aa3c5);">
+              <span class="bar-value outside">8K</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Spring-Damper</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 5%; background: linear-gradient(90deg, var(--matlab-blue), #4aa3c5);">
+              <span class="bar-value outside">15K</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Quarter-Car</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 16%; background: linear-gradient(90deg, var(--gold), #d4a017);">
+              <span class="bar-value outside">80K</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">PID / Simulink</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 10%; background: linear-gradient(90deg, var(--accent), #e8405a);">
+              <span class="bar-value outside">~50K</span>
+            </div>
+          </div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label">Mandelbrot</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width: 100%; background: linear-gradient(90deg, #2e1065, var(--accent), var(--gold));">
+              <span class="bar-value">5.28M pixels</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <p>Not everything worked on the first try. The most important runtime lesson of the day was that <code>evaluate_matlab_code</code> behaves like script execution, not like running a saved function file. Helper functions defined at the end of the script with the usual <code>function</code> keyword were not reliably visible in that execution mode.</p>
+
+    <p>The fix was immediate and revealing: convert the helper logic into anonymous functions that live directly in the active workspace. Same mathematics, different packaging. That one change turned a failure into a clean run and mapped a real platform constraint that only surfaced because the code was being executed against a live system.</p>
+
+    <div class="callout-note">
+      <strong>Session note reconciliation.</strong> The progression timeline marks the Simulink PID controller as the single failed-first-run experiment, while the preserved debugging example uses a <code>qcar_dynamics</code> helper from the suspension work. Both records are kept here because they point to the same practical lesson: under live <code>evaluate_matlab_code</code> execution, helper logic had to be rewritten as anonymous functions inside the active workspace.
+    </div>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Debugging</div>
+      <div class="graphic-title">The Failure That Mapped the Constraints</div>
+
+      <div class="code-compare">
+        <div>
+          <div class="code-panel-label error">&#10007; Attempt 1 &mdash; Failed</div>
+          <pre class="code-snippet"><span class="comment">% Helper function at end of script</span>
+<span class="comment">% MATLAB cannot find it during eval</span>
+
+<span class="keyword">for</span> i = 1:N
+  k1 = <span class="fn">qcar_dynamics</span>(y, xr);
+  ...
+<span class="keyword">end</span>
+
+<span class="keyword">function</span> dydt = <span class="fn">qcar_dynamics</span>(y, xr)
+  <span class="comment">% unreachable in eval mode</span>
+  dydt = [...];
+<span class="keyword">end</span></pre>
+          <div class="code-caption error">Error: Unrecognized function <code>qcar_dynamics</code></div>
+        </div>
+        <div>
+          <div class="code-panel-label success">&#10003; Attempt 2 &mdash; Succeeded</div>
+          <pre class="code-snippet"><span class="comment">% Anonymous function in workspace</span>
+<span class="comment">% Visible to the script immediately</span>
+
+qcar_rhs = @(y, xr) [ ...
+  y(<span class="number">2</span>); ...
+  (-ks*(y(<span class="number">1</span>)-y(<span class="number">3</span>)) - cs*(y(<span class="number">2</span>)-y(<span class="number">4</span>))) / ms; ...
+  y(<span class="number">4</span>); ...
+  (ks*(y(<span class="number">1</span>)-y(<span class="number">3</span>)) + cs*(y(<span class="number">2</span>)-y(<span class="number">4</span>)) ...
+   - kt*(y(<span class="number">3</span>)-xr)) / mu];
+
+<span class="keyword">for</span> i = 1:N
+  k1 = qcar_rhs(y, xr);  <span class="comment">% works</span>
+  ...
+<span class="keyword">end</span></pre>
+          <div class="code-caption success">All four configurations simulated successfully.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <div class="section-break"><span>VI</span></div>
+    <span class="chapter-number">Chapter VI</span>
+    <h2 class="chapter">The Bigger Picture</h2>
+
+    <p>The MATLAB connection is the third in a larger pattern. Blender came first, with Claude driving 3D modeling workflows. Then came ROS and robotics. Now MATLAB and Simulink have extended that same idea into mathematical computation, engineering simulation, and control-system design.</p>
+
+    <div class="progress-section">
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>Blender &mdash; 3D Modeling</span><span>Connected</span></div>
+        <div class="progress-track"><div class="progress-fill green" style="width: 100%;"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>ROS &mdash; Robotics</span><span>Connected</span></div>
+        <div class="progress-track"><div class="progress-fill green" style="width: 100%;"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>MATLAB &mdash; Engineering</span><span>Connected</span></div>
+        <div class="progress-track"><div class="progress-fill blue" style="width: 100%;"></div></div>
+      </div>
+      <div class="progress-bar-container">
+        <div class="progress-label"><span>Next Environment</span><span>Upcoming</span></div>
+        <div class="progress-track"><div class="progress-fill red" style="width: 15%;"></div></div>
+      </div>
+    </div>
+
+    <p>The pattern is consistent: take professional software that normally demands months of syntax, tooling, and interface fluency, then collapse the distance between intention and execution with an MCP bridge. Claude Desktop does not replace the engineer. It gives the engineer a shorter path from idea to runnable artifact.</p>
+  </article>
+
+  <div class="wide-graphic fade-in">
+    <div class="graphic-card">
+      <div class="graphic-label">Session Flow</div>
+      <div class="graphic-title">From Discovery to Deep Zoom</div>
+
+      <div class="progress-chain">
+        <div class="progress-node">
+          <div class="progress-circle" style="background: var(--text);">ON</div>
+          <div class="progress-text">Connect</div>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-node">
+          <div class="progress-circle" style="background: var(--matlab-blue);">S1</div>
+          <div class="progress-text">Sine Wave</div>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-node">
+          <div class="progress-circle" style="background: var(--matlab-blue);">S2</div>
+          <div class="progress-text">Oscillator</div>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-node">
+          <div class="progress-circle" style="background: var(--gold);">S3</div>
+          <div class="progress-text">Suspension</div>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-node">
+          <div class="progress-circle" style="background: var(--accent);">S4</div>
+          <div class="progress-text">PID Control</div>
+        </div>
+        <div class="progress-connector"></div>
+        <div class="progress-node">
+          <div class="progress-circle" style="background: linear-gradient(135deg, #2e1065, var(--accent));">S5</div>
+          <div class="progress-text">Fractal</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="article-body">
+    <p>An engineer who already knows what a quarter-car model should look like can now get to the interesting part faster: the trade-offs, the tuning, the iteration. A student learning control theory can describe the behavior they want and see a PID controller respond without spending the whole session debugging semicolons and file structure.</p>
+
+    <div class="pull-quote">
+      <p>"Making things easier is one. Discovering new possibilities is the other."</p>
+      <cite>&mdash; Anand S, on the two directions for this work</cite>
+    </div>
+
+    <p>The Mandelbrot sequence hints at the second direction. Claude did not just render what was asked. It recognized a meaningful zoom target, understood that the region had a name, and chose visual treatment that made the underlying structure legible.</p>
+
+    <p>That is the shift. Claude Desktop is not a macro recorder. It behaves more like a collaborator that understands both the software and the domain. The MATLAB MCP connection took an afternoon to build. The infrastructure it opens up could take years to explore. This was day one.</p>
+  </article>
+
+  <footer class="story-footer">
+    <div class="footer-label">Methodology</div>
+    <p>All simulations were executed through the MATLAB MCP connection during a single conversational session on March 25, 2026. Data points, iteration counts, and performance metrics were captured from MATLAB's runtime output while Claude Desktop interacted with MATLAB R2025b and Simulink on Windows 11 under a trial license.</p>
+    <p>No external specialty toolboxes were used. The session relied on core MATLAB, Simulink, and the MATLAB MCP Core Server v0.6.1. Physics models, numerical methods, control studies, and fractal renderings were assembled from first principles, and the Mandelbrot total reflects the full set, Seahorse Valley, and deep-zoom passes combined.</p>
+  </footer>
+
+  <div class="image-modal" id="image-modal" aria-hidden="true">
+    <button class="image-modal-backdrop" type="button" aria-label="Close expanded image"></button>
+    <div class="image-modal-panel" role="dialog" aria-modal="true" aria-labelledby="image-modal-title" aria-describedby="image-modal-description">
+      <button class="image-modal-close" type="button" aria-label="Close expanded image">&times;</button>
+      <img class="image-modal-image" id="image-modal-image" src="" alt="">
+      <div class="image-modal-caption">
+        <span>Expanded view</span>
+        <strong id="image-modal-title">Image preview</strong>
+        <p id="image-modal-description"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+
+    document.querySelectorAll(".fade-in").forEach((el) => observer.observe(el));
+
+    const imageModal = document.getElementById("image-modal");
+    const modalImage = document.getElementById("image-modal-image");
+    const modalTitle = document.getElementById("image-modal-title");
+    const modalDescription = document.getElementById("image-modal-description");
+    const modalBackdrop = imageModal.querySelector(".image-modal-backdrop");
+    const modalClose = imageModal.querySelector(".image-modal-close");
+    const zoomableImages = document.querySelectorAll(".experiment-figure img");
+    let lastFocusedImage = null;
+
+    const openImageModal = (img) => {
+      const figure = img.closest(".experiment-figure");
+      const title = figure.querySelector(".experiment-caption strong")?.textContent?.trim() || img.alt || "Expanded image";
+      const description = figure.querySelector(".experiment-caption p")?.textContent?.trim() || "";
+
+      lastFocusedImage = img;
+      modalImage.src = img.getAttribute("src");
+      modalImage.alt = img.getAttribute("alt") || title;
+      modalTitle.textContent = title;
+      modalDescription.textContent = description;
+      imageModal.classList.add("open");
+      imageModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("image-modal-open");
+      modalClose.focus();
+    };
+
+    const closeImageModal = () => {
+      imageModal.classList.remove("open");
+      imageModal.setAttribute("aria-hidden", "true");
+      modalImage.removeAttribute("src");
+      modalImage.alt = "";
+      document.body.classList.remove("image-modal-open");
+
+      if (lastFocusedImage) {
+        lastFocusedImage.focus();
+      }
+    };
+
+    zoomableImages.forEach((img) => {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-haspopup", "dialog");
+      img.setAttribute("aria-label", `Open larger view: ${img.alt || "image"}`);
+
+      img.addEventListener("click", () => openImageModal(img));
+      img.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openImageModal(img);
+        }
+      });
+    });
+
+    modalBackdrop.addEventListener("click", closeImageModal);
+    modalClose.addEventListener("click", closeImageModal);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && imageModal.classList.contains("open")) {
+        closeImageModal();
+      }
+    });
+  </script>
+</body>
+</html>

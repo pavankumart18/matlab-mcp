@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Zero to MATLAB — The Claude Desktop MCP Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFEF8;
+    --text: #1a1a1a;
+    --text-secondary: #555;
+    --accent: #c41e3a;
+    --accent-light: #f0d0d8;
+    --border: #e0ddd5;
+    --code-bg: #f4f1eb;
+    --terminal-bg: #1e1e2e;
+    --terminal-text: #cdd6f4;
+    --terminal-green: #a6e3a1;
+    --terminal-red: #f38ba8;
+    --terminal-yellow: #f9e2af;
+    --matlab-blue: #0076A8;
+    --matlab-orange: #D95319;
+    --success-green: #2d8a4e;
+    --timeline-line: #c41e3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 19px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .story-header {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 80px 24px 0;
+    text-align: center;
+  }
+
+  .story-header .kicker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .story-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(36px, 6vw, 64px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  .story-header h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .story-header .subtitle {
+    font-family: 'Source Serif 4', serif;
+    font-size: 22px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    max-width: 560px;
+    margin: 0 auto 30px;
+  }
+
+  .story-header .byline {
+    font-size: 14px;
+    color: var(--text-secondary);
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: inline-block;
+  }
+
+  .story-header .byline strong { color: var(--text); }
+
+  /* ── HERO FIGURE ── */
+  .hero-figure {
+    max-width: 960px;
+    margin: 60px auto 0;
+    padding: 0 24px;
+  }
+
+  .hero-figure .figure-inner {
+    position: relative;
+    background: linear-gradient(135deg, #0c0c1e 0%, #1a1033 40%, #0d1b2a 100%);
+    border-radius: 6px;
+    overflow: hidden;
+    padding: 60px 40px;
+    text-align: center;
+  }
+
+  .hero-figure .figure-inner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(196,30,58,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 70% 50%, rgba(0,118,168,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .hero-diagram {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-node {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 28px 32px;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-node .node-icon { font-size: 36px; margin-bottom: 8px; }
+  .hero-node .node-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.5px;
+  }
+
+  .hero-connector {
+    font-size: 28px;
+    color: rgba(255,255,255,0.3);
+    z-index: 1;
+  }
+
+  .hero-node.claude { border-color: rgba(196,30,58,0.4); }
+  .hero-node.mcp { border-color: rgba(255,255,255,0.25); }
+  .hero-node.matlab { border-color: rgba(0,118,168,0.5); }
+
+  .hero-caption {
+    margin-top: 32px;
+    font-family: 'Source Serif 4', serif;
+    font-size: 15px;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,255,255,0.5);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── ARTICLE BODY ── */
+  .article-body {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 60px 24px 100px;
+  }
+
+  .article-body p {
+    margin-bottom: 22px;
+  }
+
+  .article-body p.lede {
+    font-size: 22px;
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  .article-body p.lede::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 68px;
+    float: left;
+    line-height: 0.8;
+    margin: 6px 10px 0 -4px;
+    color: var(--accent);
+  }
+
+  /* ── SECTION HEADERS ── */
+  .section-break {
+    text-align: center;
+    margin: 50px 0 40px;
+    position: relative;
+  }
+
+  .section-break::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-break span {
+    background: var(--bg);
+    padding: 0 20px;
+    position: relative;
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+  }
+
+  h2.chapter {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 32px;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  .chapter-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* ── TERMINAL BLOCKS ── */
+  .terminal {
+    background: var(--terminal-bg);
+    border-radius: 8px;
+    margin: 32px 0;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.7;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.15);
+  }
+
+  .terminal-bar {
+    background: #313244;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .terminal-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+  }
+  .terminal-dot.r { background: #f38ba8; }
+  .terminal-dot.y { background: #f9e2af; }
+  .terminal-dot.g { background: #a6e3a1; }
+
+  .terminal-title {
+    margin-left: 8px;
+    color: #6c7086;
+    font-size: 12px;
+  }
+
+  .terminal-body {
+    padding: 20px 24px;
+    color: var(--terminal-text);
+    overflow-x: auto;
+  }
+
+  .terminal-body .prompt { color: var(--terminal-green); }
+  .terminal-body .error { color: var(--terminal-red); }
+  .terminal-body .warning { color: var(--terminal-yellow); }
+  .terminal-body .comment { color: #6c7086; }
+  .terminal-body .success { color: var(--terminal-green); }
+
+  /* ── TIMELINE ── */
+  .timeline {
+    position: relative;
+    margin: 40px 0 50px;
+    padding-left: 36px;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--success-green));
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .timeline-item:last-child { margin-bottom: 0; }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -30px;
+    top: 7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 3px solid var(--accent);
+    background: var(--bg);
+  }
+
+  .timeline-item.success::before {
+    border-color: var(--success-green);
+    background: var(--success-green);
+  }
+
+  .timeline-item.error::before {
+    border-color: var(--terminal-red);
+    background: var(--terminal-red);
+  }
+
+  .timeline-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .timeline-label {
+    font-family: 'Source Serif 4', serif;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 2px 0;
+  }
+
+  .timeline-desc {
+    font-size: 15px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  /* ── STATS GRID ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 36px 0;
+  }
+
+  .stat-cell {
+    background: var(--bg);
+    padding: 28px 20px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-secondary);
+  }
+
+  /* ── FIGURE CARDS ── */
+  .figure-card {
+    margin: 40px -60px;
+    background: #fafaf6;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 32px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  @media (max-width: 800px) {
+    .figure-card { margin: 40px -24px; flex-direction: column; }
+  }
+
+  .figure-card .fig-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 64px;
+    font-weight: 900;
+    color: var(--accent);
+    opacity: 0.2;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 60px;
+  }
+
+  .figure-card .fig-content { flex: 1; }
+
+  .figure-card .fig-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .figure-card .fig-desc {
+    font-size: 16px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .figure-card .fig-tag {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--matlab-blue);
+    background: rgba(0,118,168,0.08);
+    padding: 4px 10px;
+    border-radius: 3px;
+  }
+
+  /* ── PULL QUOTE ── */
+  .pull-quote {
+    margin: 48px 0;
+    padding: 0 0 0 28px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .pull-quote p {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .pull-quote cite {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+    font-style: normal;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── INLINE CODE ── */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85em;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-section {
+    margin: 40px 0;
+  }
+
+  .progress-bar-container {
+    margin-bottom: 16px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: #eae7df;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .progress-fill.red { background: var(--accent); }
+  .progress-fill.green { background: var(--success-green); }
+  .progress-fill.blue { background: var(--matlab-blue); }
+
+  /* ── FOOTER ── */
+  .story-footer {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .story-footer p {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .story-footer .end-mark {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* ── OBSTACLES BLOCK ── */
+  .obstacle-list {
+    margin: 30px 0;
+  }
+
+  .obstacle {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .obstacle:last-child { border-bottom: none; }
+
+  .obstacle-icon {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .obstacle-icon.blocked { background: #fde8ec; color: var(--accent); }
+  .obstacle-icon.solved { background: #e6f4eb; color: var(--success-green); }
+
+  .obstacle-text strong {
+    display: block;
+    font-family: 'Source Serif 4', serif;
+    font-size: 16px;
+    margin-bottom: 2px;
+  }
+
+  .obstacle-text span {
+    font-size: 15px;
+    color: var(--text-secondary);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ HEADER ═══════════════ -->
+<header class="story-header">
+  <div class="kicker">A Build Log</div>
+  <h1>From Zero to MATLAB:<br>Teaching Claude Desktop to <em>Think</em> in Engineering</h1>
+  <p class="subtitle">One conversation. Five obstacles. Claude Desktop went from a licensing error to designing car suspensions — autonomously.</p>
+  <div class="byline">By <strong>T Pavan Kumar</strong> · March 25, 2026</div>
+</header>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="hero-figure">
+  <div class="figure-inner">
+    <div class="hero-diagram">
+      <div class="hero-node claude">
+        <div class="node-icon">🤖</div>
+        <div class="node-label">Claude Desktop</div>
+      </div>
+      <div class="hero-connector">⟶</div>
+      <div class="hero-node mcp">
+        <div class="node-icon">🔌</div>
+        <div class="node-label">MCP Server</div>
+      </div>
+      <div class="hero-connector">⟶</div>
+      <div class="hero-node matlab">
+        <div class="node-icon">📐</div>
+        <div class="node-label">MATLAB R2025b</div>
+      </div>
+    </div>
+    <div class="hero-caption">The architecture: a natural language interface controlling professional engineering software.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ ARTICLE BODY ═══════════════ -->
+<article class="article-body">
+
+  <p class="lede">The task was deceptively simple: connect Claude Desktop to MATLAB. The kind of thing that sounds like it should take ten minutes. It took an entire afternoon, five distinct failures, and a complete operating system–level reinstallation — but what emerged on the other side was something worth the struggle.</p>
+
+  <p>This is the story of that afternoon. Not the polished demo reel, but the real log — every dead end, every workaround, every moment where the path forward wasn't obvious.</p>
+
+  <!-- ═══════════════ CHAPTER 1 ═══════════════ -->
+  <div class="section-break"><span>I</span></div>
+  <span class="chapter-number">Chapter One</span>
+  <h2 class="chapter">The Assignment</h2>
+
+  <p>The directive came from Anand during a conversation about AI tools and professional software. The pattern was already established: Claude had been connected to Blender for 3D modeling, to ROS for robotics. Now the question was whether the same pattern could extend to engineering and mathematical computation — this time through Claude Desktop.</p>
+
+  <div class="pull-quote">
+    <p>"We are creating a series of environments — not just coding environments but other kinds of software — and seeing how coding agents can work with them."</p>
+    <cite>— Anand S, during the initial briefing</cite>
+  </div>
+
+  <p>Two directions were laid out. First, <strong>making things easier</strong> — the ability to describe an engineering problem in plain English and have Claude build the solution. Second, <strong>discovering new possibilities</strong> — using Claude Desktop to explore design spaces, create novel simulations, perhaps even prove things that hadn't been proven before.</p>
+
+  <p>The starting point: find an MCP server for MATLAB, or build one.</p>
+
+  <!-- ═══════════════ CHAPTER 2 ═══════════════ -->
+  <div class="section-break"><span>II</span></div>
+  <span class="chapter-number">Chapter Two</span>
+  <h2 class="chapter">Finding the Bridge</h2>
+
+  <p>The first discovery was encouraging. MathWorks had already built an official MCP Core Server — open source, on GitHub, with 269 stars and active development. Version 0.6.1 had been released just five days earlier. It provided five tools: detecting toolboxes, checking code quality, evaluating code, running scripts, and running tests.</p>
+
+  <p>The server was written in Go, distributed as a pre-built binary, and came with a <code>.mcpb</code> bundle file that could be installed in Claude Desktop with a double-click. The infrastructure, it seemed, was ready.</p>
+
+  <p>The obstacles were elsewhere.</p>
+
+  <!-- ═══════════════ CHAPTER 3 ═══════════════ -->
+  <div class="section-break"><span>III</span></div>
+  <span class="chapter-number">Chapter Three</span>
+  <h2 class="chapter">Five Walls</h2>
+
+  <p>What followed was a sequence of failures, each distinct, each requiring a different kind of problem-solving. The kind of debugging narrative that never makes it into product demos but defines the real experience of working with new tools.</p>
+
+  <div class="obstacle-list">
+    <div class="obstacle">
+      <div class="obstacle-icon blocked">✕</div>
+      <div class="obstacle-text">
+        <strong>Wall 1: Licensing Error 9</strong>
+        <span>MATLAB refused to start. The license was bound to a different Windows username. The current user — <code>admin</code> — wasn't authorized.</span>
+      </div>
+    </div>
+    <div class="obstacle">
+      <div class="obstacle-icon blocked">✕</div>
+      <div class="obstacle-text">
+        <strong>Wall 2: Missing Activation Tool</strong>
+        <span>The standard fix — running <code>activate_matlab.exe</code> — failed. The executable didn't exist at the expected path.</span>
+      </div>
+    </div>
+    <div class="obstacle">
+      <div class="obstacle-icon blocked">✕</div>
+      <div class="obstacle-text">
+        <strong>Wall 3: No License Linked</strong>
+        <span>The MathWorks License Center showed a dead end: "Your MathWorks Account is not currently linked to any licenses."</span>
+      </div>
+    </div>
+    <div class="obstacle">
+      <div class="obstacle-icon solved">↻</div>
+      <div class="obstacle-text">
+        <strong>Decision: Nuclear Option</strong>
+        <span>Complete uninstallation and fresh reinstall of MATLAB R2025b with a new trial license, properly activated under the correct username.</span>
+      </div>
+    </div>
+    <div class="obstacle">
+      <div class="obstacle-icon blocked">✕</div>
+      <div class="obstacle-text">
+        <strong>Wall 4: MCP Server Couldn't Find MATLAB</strong>
+        <span>Even after MATLAB worked from the command line, the MCP server returned "no MATLAB installation detected." The PATH wasn't propagated to the server's execution context.</span>
+      </div>
+    </div>
+  </div>
+
+  <p>The fix for each wall was different. The licensing issue required a reinstall. The PATH issue required adding MATLAB to the <em>System</em> PATH (not User PATH) and restarting everything. The <code>.mcpb</code> file association issue required manually installing through Claude Desktop's settings menu.</p>
+
+  <p>But after each wall fell, the next one appeared. Until, suddenly, they didn't.</p>
+
+  <!-- ═══════════════ CHAPTER 4 ═══════════════ -->
+  <div class="section-break"><span>IV</span></div>
+  <span class="chapter-number">Chapter Four</span>
+  <h2 class="chapter">The Moment It Worked</h2>
+
+  <div class="terminal">
+    <div class="terminal-bar">
+      <div class="terminal-dot r"></div>
+      <div class="terminal-dot y"></div>
+      <div class="terminal-dot g"></div>
+      <span class="terminal-title">Claude Desktop — MATLAB MCP</span>
+    </div>
+    <div class="terminal-body">
+      <span class="comment">User:</span> What MATLAB toolboxes do I have installed?<br><br>
+      <span class="comment">Claude:</span> <span class="warning">↳ detect_matlab_toolboxes</span><br><br>
+      <span class="success">MATLAB 25.2 (R2025b)</span><br>
+      <span class="success">Simulink 25.2 (R2025b)</span><br><br>
+      <span class="comment">Running on Windows 11 Pro with a trial license.</span>
+    </div>
+  </div>
+
+  <p>The first successful tool call. Claude could see MATLAB. Now the question became: what could it <em>do</em> with it?</p>
+
+  <!-- ═══════════════ CHAPTER 5 ═══════════════ -->
+  <div class="section-break"><span>V</span></div>
+  <span class="chapter-number">Chapter Five</span>
+  <h2 class="chapter">Five Prompts, Five Worlds</h2>
+
+  <p>What followed was a rapid escalation. Each prompt was a single sentence. Each output was a complete engineering analysis that would normally take 30 minutes to an hour to code manually.</p>
+
+  <div class="stats-grid">
+    <div class="stat-cell">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Demos Created</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-number">~1</div>
+      <div class="stat-label">Sentence Each</div>
+    </div>
+    <div class="stat-cell">
+      <div class="stat-number">0</div>
+      <div class="stat-label">Lines of Code Written by Hand</div>
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <div class="fig-number">1</div>
+    <div class="fig-content">
+      <div class="fig-title">The Sine Wave</div>
+      <div class="fig-desc">A 440 Hz signal sampled at 8000 Hz. The proof-of-concept — Claude wrote the MATLAB code, executed it, and a figure window appeared on the desktop. The connection was real.</div>
+      <div class="fig-tag">Signal Processing</div>
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <div class="fig-number">2</div>
+    <div class="fig-content">
+      <div class="fig-title">Mass-Spring-Damper with Phase Portrait</div>
+      <div class="fig-desc">Asked for 3 damping ratios. Claude delivered 5, plus an unrequested phase portrait showing the system trajectories in state space. It was already going beyond the prompt.</div>
+      <div class="fig-tag">Dynamics · Control Theory</div>
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <div class="fig-number">3</div>
+    <div class="fig-content">
+      <div class="fig-title">Quarter-Car Suspension Analysis</div>
+      <div class="fig-desc">From one sentence — "design a suspension system for a car hitting a speed bump" — Claude produced a 6-panel analysis: body response, ride comfort, suspension travel, tire deflection, and a normalized trade-off comparison across four configurations.</div>
+      <div class="fig-tag">Automotive Engineering</div>
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <div class="fig-number">4</div>
+    <div class="fig-content">
+      <div class="fig-title">PID Controller with Simulink</div>
+      <div class="fig-desc">Claude built a Simulink feedback control system, simulated five PID tuning strategies, and produced step response plots, tracking error curves, control effort analysis, and a performance metrics table — all autonomously.</div>
+      <div class="fig-tag">Control Systems · Simulink</div>
+    </div>
+  </div>
+
+  <div class="figure-card">
+    <div class="fig-number">5</div>
+    <div class="fig-content">
+      <div class="fig-title">Mandelbrot Deep Zoom</div>
+      <div class="fig-desc">The creative exploration demo. Claude generated a full Mandelbrot set, identified the Seahorse Valley, and performed a ~90x deep zoom into a mini Mandelbrot copy — revealing spiraling fractal structures with a custom colormap.</div>
+      <div class="fig-tag">Mathematical Visualization</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ CHAPTER 6 ═══════════════ -->
+  <div class="section-break"><span>VI</span></div>
+  <span class="chapter-number">Chapter Six</span>
+  <h2 class="chapter">The Bigger Picture</h2>
+
+  <p>The MATLAB connection is the third in a series. Blender came first — Claude controlling 3D modeling software to design buildings and objects. Then ROS, the robot operating system. Now MATLAB and Simulink, opening the door to mathematical computation, engineering simulation, and control system design.</p>
+
+  <div class="progress-section">
+    <div class="progress-bar-container">
+      <div class="progress-label"><span>Blender — 3D Modeling</span><span>Connected</span></div>
+      <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-label"><span>ROS — Robotics</span><span>Connected</span></div>
+      <div class="progress-track"><div class="progress-fill green" style="width:100%"></div></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-label"><span>MATLAB — Engineering</span><span>Connected</span></div>
+      <div class="progress-track"><div class="progress-fill blue" style="width:100%"></div></div>
+    </div>
+    <div class="progress-bar-container">
+      <div class="progress-label"><span>??? — Next</span><span>Upcoming</span></div>
+      <div class="progress-track"><div class="progress-fill red" style="width:15%"></div></div>
+    </div>
+  </div>
+
+  <p>The pattern is consistent: take professional software that normally requires expertise and months of learning, and give it a natural language interface through MCP. Claude Desktop doesn't replace the engineer — it collapses the distance between intention and execution.</p>
+
+  <p>An engineer who knows what a quarter-car suspension model should look like can now get one in seconds, iterate on it conversationally, and focus on the design decisions rather than the syntax. A student learning control theory can see a PID controller's behavior change in real time by describing what they want, rather than debugging semicolons.</p>
+
+  <div class="pull-quote">
+    <p>"Making things easier is one. Discovering new possibilities is the other."</p>
+    <cite>— Anand S, on the two directions for this work</cite>
+  </div>
+
+  <p>The Mandelbrot deep zoom hints at the second direction. Claude didn't just render what was asked — it knew where to zoom, what the interesting regions were called, and how to construct a colormap that would reveal the structure. It brought knowledge to the tool.</p>
+
+  <p>That's the shift. Claude Desktop isn't a macro recorder. It's a collaborator that understands both the software and the domain.</p>
+
+  <p>The MATLAB MCP connection took an afternoon to build. The infrastructure it enables could take years to fully explore. This was day one.</p>
+
+</article>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer class="story-footer">
+  <div class="end-mark">◆</div>
+  <p>Built during a single working session on March 25, 2026.<br>
+  MATLAB MCP Core Server v0.6.1 · Claude Desktop · MATLAB R2025b · Windows 11</p>
+</footer>
+
+</body>
+</html>
